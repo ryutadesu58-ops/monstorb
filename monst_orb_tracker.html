@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>モンスト オーブ管理ツール クラウド同期版</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f5f6fa;
+      margin: 0;
+      padding: 24px;
+      color: #222;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    }
+
+    h1 {
+      margin-top: 0;
+      font-size: 28px;
+    }
+
+    h2 {
+      margin-top: 28px;
+      font-size: 20px;
+      border-left: 5px solid #7aa2ff;
+      padding-left: 10px;
+    }
+
+    .description {
+      color: #666;
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+
+    .sync-box {
+      background: #f8f8ff;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 22px;
+    }
+
+    .sync-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+    }
+
+    .result {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .card {
+      background: #f0f3ff;
+      border-radius: 14px;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .card.green { background: #eefcf3; }
+    .card.yellow { background: #fff8e6; }
+    .card.red { background: #fff0f0; }
+
+    .card-title {
+      font-size: 14px;
+      color: #555;
+      margin-bottom: 8px;
+    }
+
+    .card-value {
+      font-size: 28px;
+      font-weight: 800;
+    }
+
+    .small-value {
+      font-size: 16px;
+      color: #666;
+      margin-top: 6px;
+    }
+
+    .progress-wrap { margin-top: 24px; }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .progress-bg {
+      height: 18px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #7aa2ff, #7bffb2);
+      transition: width 0.2s ease;
+    }
+
+    .message {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 12px;
+      background: #f8f8ff;
+      line-height: 1.7;
+      font-weight: 700;
+    }
+
+    .button-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #e8edff;
+      color: #222;
+    }
+
+    button:hover { filter: brightness(0.97); }
+    .danger { background: #ffe8e8; }
+    .primary { background: #dff5e8; }
+
+    .status {
+      margin-top: 10px;
+      font-size: 14px;
+      color: #555;
+      line-height: 1.6;
+    }
+
+    .chart-wrap {
+      margin-top: 20px;
+      overflow-x: auto;
+      border-radius: 14px;
+      background: #fafafa;
+      padding: 14px;
+    }
+
+    canvas {
+      width: 100%;
+      max-width: 920px;
+      height: 280px;
+      display: block;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+      font-size: 14px;
+    }
+
+    th, td {
+      border-bottom: 1px solid #e5e7eb;
+      padding: 10px;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    th:first-child, td:first-child { text-align: left; }
+
+    .note {
+      margin-top: 20px;
+      color: #666;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 800px) {
+      .grid, .settings-grid, .result, .sync-row { grid-template-columns: repeat(2, 1fr); }
+      .sync-row > div:first-child { grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 520px) {
+      body { padding: 12px; }
+      .container { padding: 18px; }
+      .grid, .settings-grid, .result, .sync-row { grid-template-columns: 1fr; }
+      .card-value { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>モンスト オーブ管理ツール クラウド同期版</h1>
+    <p class="description">
+      4アカウント分のオーブ・チケットを管理し、Googleスプレッドシートへ保存・読込できます。履歴も保存して、総オーブ換算の推移をグラフ表示します。
+    </p>
+
+    <div class="sync-box">
+      <label for="apiUrl">Google Apps Script WebアプリURL</label>
+      <div class="sync-row">
+        <div>
+          <input id="apiUrl" type="url" placeholder="https://script.google.com/macros/s/xxxxx/exec" />
+        </div>
+        <button id="loadCloud">シートから読込</button>
+        <button id="saveCloud" class="primary">シートへ保存</button>
+      </div>
+      <div class="status" id="syncStatus">まだクラウド未接続です。Apps ScriptのURLを入れると端末間で共有できます。</div>
+    </div>
+
+    <h2>現在オーブ</h2>
+    <div class="grid">
+      <div><label for="orb1">アカウント1</label><input id="orb1" type="number" min="0" value="720" /></div>
+      <div><label for="orb2">アカウント2</label><input id="orb2" type="number" min="0" value="599" /></div>
+      <div><label for="orb3">アカウント3</label><input id="orb3" type="number" min="0" value="477" /></div>
+      <div><label for="orb4">アカウント4</label><input id="orb4" type="number" min="0" value="569" /></div>
+    </div>
+
+    <h2>オーブチケット</h2>
+    <div class="grid">
+      <div><label for="ticket1">アカウント1</label><input id="ticket1" type="number" min="0" value="65" /></div>
+      <div><label for="ticket2">アカウント2</label><input id="ticket2" type="number" min="0" value="38" /></div>
+      <div><label for="ticket3">アカウント3</label><input id="ticket3" type="number" min="0" value="39" /></div>
+      <div><label for="ticket4">アカウント4</label><input id="ticket4" type="number" min="0" value="61" /></div>
+    </div>
+
+    <h2>目標設定</h2>
+    <div class="settings-grid">
+      <div><label for="target">目標オーブ数</label><input id="target" type="number" min="1" value="5000" /></div>
+      <div><label for="goalDate">目標日</label><input id="goalDate" type="date" value="2027-01-01" /></div>
+      <div><label for="ticketValue">チケット1枚の換算</label><input id="ticketValue" type="number" min="1" value="5" /></div>
+    </div>
+
+    <div class="result">
+      <div class="card"><div class="card-title">現在オーブ</div><div class="card-value" id="totalOrbs">0</div></div>
+      <div class="card green"><div class="card-title">チケット換算</div><div class="card-value" id="ticketOrbs">0</div><div class="small-value" id="ticketCount">0枚</div></div>
+      <div class="card yellow"><div class="card-title">総オーブ換算</div><div class="card-value" id="grandTotal">0</div></div>
+      <div class="card red"><div class="card-title">目標まで残り</div><div class="card-value" id="remaining">0</div></div>
+    </div>
+
+    <div class="result">
+      <div class="card"><div class="card-title">達成率</div><div class="card-value" id="rate">0%</div></div>
+      <div class="card"><div class="card-title">目標日まで</div><div class="card-value" id="daysLeft">0日</div></div>
+      <div class="card"><div class="card-title">1日必要回収</div><div class="card-value" id="dailyNeed">0</div></div>
+      <div class="card"><div class="card-title">1か月目安</div><div class="card-value" id="monthlyNeed">0</div></div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-label"><span>目標進捗</span><span id="progressText">0 / 5000</span></div>
+      <div class="progress-bg"><div class="progress-bar" id="progressBar"></div></div>
+    </div>
+
+    <div class="message" id="message">計算中...</div>
+
+    <div class="button-row">
+      <button id="saveLocal">端末に保存</button>
+      <button id="reset" class="danger">初期値に戻す</button>
+    </div>
+
+    <h2>履歴グラフ</h2>
+    <div class="chart-wrap">
+      <canvas id="historyChart" width="920" height="280"></canvas>
+    </div>
+    <table>
+      <thead>
+        <tr><th>日時</th><th>現在オーブ</th><th>チケット換算</th><th>総換算</th></tr>
+      </thead>
+      <tbody id="historyTable">
+        <tr><td colspan="4">履歴はまだありません。</td></tr>
+      </tbody>
+    </table>
+
+    <p class="note">
+      ※ 入力値とApps Script URLは端末にも保存されます。<br>
+      ※ 「シートへ保存」で現在値を更新し、履歴にも1行追加します。<br>
+      ※ 別端末では同じApps Script URLを入れて「シートから読込」を押してください。
+    </p>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'monstOrbTrackerCloud_v1';
+
+    const defaultData = {
+      apiUrl: '',
+      orb1: 720, orb2: 599, orb3: 477, orb4: 569,
+      ticket1: 65, ticket2: 38, ticket3: 39, ticket4: 61,
+      target: 5000,
+      goalDate: '2027-01-01',
+      ticketValue: 5
+    };
+
+    const ids = Object.keys(defaultData);
+    const elements = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
+    let historyRows = [];
+
+    const output = {
+      totalOrbs: document.getElementById('totalOrbs'),
+      ticketOrbs: document.getElementById('ticketOrbs'),
+      ticketCount: document.getElementById('ticketCount'),
+      grandTotal: document.getElementById('grandTotal'),
+      remaining: document.getElementById('remaining'),
+      rate: document.getElementById('rate'),
+      daysLeft: document.getElementById('daysLeft'),
+      dailyNeed: document.getElementById('dailyNeed'),
+      monthlyNeed: document.getElementById('monthlyNeed'),
+      progressText: document.getElementById('progressText'),
+      progressBar: document.getElementById('progressBar'),
+      message: document.getElementById('message'),
+      syncStatus: document.getElementById('syncStatus'),
+      historyTable: document.getElementById('historyTable'),
+      chart: document.getElementById('historyChart')
+    };
+
+    function toNumber(value) {
+      const num = Number(value);
+      return Number.isFinite(num) && num > 0 ? num : 0;
+    }
+
+    function format(num) {
+      return Math.round(num).toLocaleString();
+    }
+
+    function getDataFromInputs() {
+      const data = {};
+      ids.forEach(id => {
+        if (id === 'apiUrl' || id === 'goalDate') data[id] = elements[id].value.trim();
+        else data[id] = toNumber(elements[id].value);
+      });
+      return data;
+    }
+
+    function applyData(data) {
+      ids.forEach(id => {
+        elements[id].value = data[id] ?? defaultData[id];
+      });
+    }
+
+    function saveLocal() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(getDataFromInputs()));
+    }
+
+    function loadLocal() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        applyData({ ...defaultData, ...saved });
+      } catch {
+        applyData(defaultData);
+      }
+    }
+
+    function getDaysLeft(goalDateText) {
+      if (!goalDateText) return 0;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const goalDate = new Date(goalDateText + 'T00:00:00');
+      const diff = goalDate - today;
+      return Math.max(Math.ceil(diff / (1000 * 60 * 60 * 24)), 0);
+    }
+
+    function getCalculatedValues(data = getDataFromInputs()) {
+      const totalOrbs = data.orb1 + data.orb2 + data.orb3 + data.orb4;
+      const totalTickets = data.ticket1 + data.ticket2 + data.ticket3 + data.ticket4;
+      const ticketOrbs = totalTickets * Math.max(data.ticketValue, 1);
+      const grandTotal = totalOrbs + ticketOrbs;
+      const target = Math.max(data.target, 1);
+      const remaining = Math.max(target - grandTotal, 0);
+      const rate = (grandTotal / target) * 100;
+      const daysLeft = getDaysLeft(data.goalDate);
+      const dailyNeed = daysLeft > 0 ? remaining / daysLeft : 0;
+      const monthlyNeed = dailyNeed * 30;
+      return { totalOrbs, totalTickets, ticketOrbs, grandTotal, target, remaining, rate, daysLeft, dailyNeed, monthlyNeed };
+    }
+
+    function calculate() {
+      const data = getDataFromInputs();
+      const calc = getCalculatedValues(data);
+      const progressRate = Math.min(calc.rate, 100);
+
+      output.totalOrbs.textContent = format(calc.totalOrbs);
+      output.ticketOrbs.textContent = format(calc.ticketOrbs);
+      output.ticketCount.textContent = `${format(calc.totalTickets)}枚`;
+      output.grandTotal.textContent = format(calc.grandTotal);
+      output.remaining.textContent = format(calc.remaining);
+      output.rate.textContent = `${calc.rate.toFixed(1)}%`;
+      output.daysLeft.textContent = `${format(calc.daysLeft)}日`;
+      output.dailyNeed.textContent = calc.dailyNeed.toFixed(1);
+      output.monthlyNeed.textContent = format(calc.monthlyNeed);
+      output.progressText.textContent = `${format(calc.grandTotal)} / ${format(calc.target)}`;
+      output.progressBar.style.width = `${progressRate}%`;
+
+      if (calc.remaining === 0) {
+        output.message.textContent = '目標達成済み。お兄ちゃん、かなり強い。ここからは余剰分をどれだけ積めるかの勝負です。';
+      } else if (calc.dailyNeed <= 5) {
+        output.message.textContent = `かなり余裕ペースです。1日あたり約${calc.dailyNeed.toFixed(1)}個で目標到達できます。焦らず温存でOK。`;
+      } else if (calc.dailyNeed <= 10) {
+        output.message.textContent = `現実的なペースです。1日あたり約${calc.dailyNeed.toFixed(1)}個。イベント・禁忌・未開・ログボを拾えば十分狙えます。`;
+      } else {
+        output.message.textContent = `やや攻めのペースです。1日あたり約${calc.dailyNeed.toFixed(1)}個必要。回収漏れを減らす運用が大事です。`;
+      }
+
+      saveLocal();
+    }
+
+    async function callApi(payload) {
+      const apiUrl = elements.apiUrl.value.trim();
+      if (!apiUrl) throw new Error('Apps ScriptのURLが未入力です。');
+
+      const response = await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+
+      const text = await response.text();
+      let json;
+      try { json = JSON.parse(text); }
+      catch { throw new Error('Apps ScriptからJSON以外の応答が返りました。URLや公開設定を確認してください。'); }
+
+      if (!json.ok) throw new Error(json.error || 'Apps Script側でエラーが発生しました。');
+      return json;
+    }
+
+    async function saveCloud() {
+      try {
+        output.syncStatus.textContent = 'シートへ保存中...';
+        const data = getDataFromInputs();
+        const calc = getCalculatedValues(data);
+        const result = await callApi({ action: 'save', data, calc });
+        historyRows = result.history || [];
+        renderHistory();
+        output.syncStatus.textContent = `保存しました。最終更新: ${result.updatedAt || '不明'}`;
+      } catch (error) {
+        output.syncStatus.textContent = `保存失敗: ${error.message}`;
+      }
+    }
+
+    async function loadCloud() {
+      try {
+        output.syncStatus.textContent = 'シートから読込中...';
+        const result = await callApi({ action: 'load' });
+        if (result.data) {
+          const currentApiUrl = elements.apiUrl.value.trim();
+          applyData({ ...defaultData, ...result.data, apiUrl: currentApiUrl || result.data.apiUrl || '' });
+          calculate();
+        }
+        historyRows = result.history || [];
+        renderHistory();
+        output.syncStatus.textContent = `読込完了。最終更新: ${result.updatedAt || '不明'}`;
+      } catch (error) {
+        output.syncStatus.textContent = `読込失敗: ${error.message}`;
+      }
+    }
+
+    function renderHistory() {
+      if (!historyRows.length) {
+        output.historyTable.innerHTML = '<tr><td colspan="4">履歴はまだありません。</td></tr>';
+        drawChart([]);
+        return;
+      }
+
+      const recent = historyRows.slice(-10).reverse();
+      output.historyTable.innerHTML = recent.map(row => `
+        <tr>
+          <td>${row.timestamp || ''}</td>
+          <td>${format(row.totalOrbs || 0)}</td>
+          <td>${format(row.ticketOrbs || 0)}</td>
+          <td>${format(row.grandTotal || 0)}</td>
+        </tr>
+      `).join('');
+      drawChart(historyRows.slice(-20));
+    }
+
+    function drawChart(rows) {
+      const canvas = output.chart;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.font = '14px system-ui';
+      ctx.fillStyle = '#555';
+
+      if (!rows.length) {
+        ctx.fillText('履歴が保存されると、ここにグラフが表示されます。', 24, 40);
+        return;
+      }
+
+      const padding = 42;
+      const width = canvas.width - padding * 2;
+      const height = canvas.height - padding * 2;
+      const values = rows.map(r => Number(r.grandTotal || 0));
+      const max = Math.max(...values, 1);
+      const min = Math.min(...values, max);
+      const range = Math.max(max - min, 1);
+
+      ctx.strokeStyle = '#ddd';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padding, padding);
+      ctx.lineTo(padding, padding + height);
+      ctx.lineTo(padding + width, padding + height);
+      ctx.stroke();
+
+      ctx.fillStyle = '#555';
+      ctx.fillText(format(max), 8, padding + 4);
+      ctx.fillText(format(min), 8, padding + height);
+
+      ctx.strokeStyle = '#5f8cff';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+
+      rows.forEach((row, index) => {
+        const x = padding + (rows.length === 1 ? width / 2 : (width / (rows.length - 1)) * index);
+        const y = padding + height - ((Number(row.grandTotal || 0) - min) / range) * height;
+        if (index === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      ctx.fillStyle = '#5f8cff';
+      rows.forEach((row, index) => {
+        const x = padding + (rows.length === 1 ? width / 2 : (width / (rows.length - 1)) * index);
+        const y = padding + height - ((Number(row.grandTotal || 0) - min) / range) * height;
+        ctx.beginPath();
+        ctx.arc(x, y, 4, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      const first = rows[0]?.timestamp || '';
+      const last = rows[rows.length - 1]?.timestamp || '';
+      ctx.fillStyle = '#555';
+      ctx.fillText(first.slice(5, 16), padding, canvas.height - 10);
+      ctx.fillText(last.slice(5, 16), padding + width - 90, canvas.height - 10);
+    }
+
+    ids.forEach(id => elements[id].addEventListener('input', calculate));
+
+    document.getElementById('saveLocal').addEventListener('click', () => {
+      saveLocal();
+      output.syncStatus.textContent = 'この端末に保存しました。クラウド共有したい場合は「シートへ保存」を押してください。';
+    });
+
+    document.getElementById('saveCloud').addEventListener('click', saveCloud);
+    document.getElementById('loadCloud').addEventListener('click', loadCloud);
+
+    document.getElementById('reset').addEventListener('click', () => {
+      const keepApiUrl = elements.apiUrl.value.trim();
+      applyData({ ...defaultData, apiUrl: keepApiUrl });
+      calculate();
+    });
+
+    loadLocal();
+    calculate();
+    renderHistory();
+  </script>
+</body>
+</html>
