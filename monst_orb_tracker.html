@@ -161,6 +161,10 @@
       white-space: nowrap;
     }
     th:first-child, td:first-child { text-align: left; }
+    .mobile-account-header {
+      display: none;
+    }
+
     @media (max-width: 800px) {
       .account-row { grid-template-columns: 1fr 1fr; }
       .account-row .name-field { grid-column: 1 / -1; }
@@ -168,11 +172,170 @@
       .settings-grid, .result { grid-template-columns: repeat(2, 1fr); }
     }
     @media (max-width: 520px) {
-      body { padding: 12px; }
-      .container { padding: 18px; }
-      .account-row, .settings-grid, .result { grid-template-columns: 1fr; }
-      .account-row .name-field, .account-row .delete-cell { grid-column: auto; }
-      .card-value { font-size: 24px; }
+      body {
+        padding: 6px;
+        font-size: 13px;
+      }
+
+      .container {
+        padding: 10px;
+        border-radius: 12px;
+      }
+
+      h1 {
+        font-size: 20px;
+        margin-bottom: 6px;
+      }
+
+      h2 {
+        font-size: 16px;
+        margin-top: 18px;
+        margin-bottom: 8px;
+      }
+
+      .description,
+      .note {
+        font-size: 12px;
+        line-height: 1.45;
+      }
+
+      .toolbar,
+      .button-row {
+        gap: 6px;
+        margin: 10px 0;
+      }
+
+      button {
+        padding: 8px 11px;
+        font-size: 12px;
+      }
+
+      .mobile-account-header {
+        display: grid;
+        grid-template-columns: 1.35fr .8fr .8fr 34px;
+        gap: 5px;
+        padding: 0 5px 4px;
+        color: #666;
+        font-size: 11px;
+        font-weight: 700;
+        text-align: center;
+      }
+
+      .account-list {
+        gap: 5px;
+      }
+
+      .account-row {
+        grid-template-columns: 1.35fr .8fr .8fr 34px;
+        gap: 5px;
+        padding: 5px;
+        border-radius: 8px;
+        align-items: center;
+      }
+
+      .account-row .name-field,
+      .account-row .delete-cell {
+        grid-column: auto;
+      }
+
+      .account-row label {
+        display: none;
+      }
+
+      .account-row input {
+        padding: 6px 5px;
+        border-radius: 7px;
+        font-size: 12px;
+        min-width: 0;
+        text-align: center;
+      }
+
+      .account-row input[data-field="name"] {
+        text-align: left;
+      }
+
+      .account-row .delete-cell {
+        display: flex;
+        justify-content: center;
+      }
+
+      .account-row .delete-cell button {
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        overflow: hidden;
+        font-size: 0;
+      }
+
+      .account-row .delete-cell button::before {
+        content: "×";
+        font-size: 18px;
+        line-height: 1;
+      }
+
+      .settings-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+      }
+
+      .settings-grid label {
+        font-size: 10px;
+        margin-bottom: 3px;
+      }
+
+      .settings-grid input {
+        padding: 6px 4px;
+        font-size: 11px;
+      }
+
+      .result {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+        margin-top: 10px;
+      }
+
+      .card {
+        padding: 9px 6px;
+        border-radius: 9px;
+      }
+
+      .card-title {
+        font-size: 10px;
+        margin-bottom: 3px;
+      }
+
+      .card-value {
+        font-size: 18px;
+      }
+
+      .small-value {
+        font-size: 10px;
+      }
+
+      .progress-wrap {
+        margin-top: 12px;
+      }
+
+      .progress-label {
+        font-size: 11px;
+      }
+
+      .progress-bg {
+        height: 12px;
+      }
+
+      .message,
+      .status {
+        margin-top: 8px;
+        padding: 8px 10px;
+        font-size: 11px;
+      }
+
+      .chart-wrap,
+      table,
+      .note {
+        display: none;
+      }
     }
   </style>
 </head>
@@ -192,6 +355,9 @@
     <div class="status" id="syncStatus">クラウド接続準備完了です。</div>
 
     <h2>アカウント</h2>
+    <div class="mobile-account-header">
+      <span>名前</span><span>オーブ</span><span>チケット</span><span></span>
+    </div>
     <div id="accountList" class="account-list"></div>
     <div class="button-row">
       <button id="addAccount">＋ アカウント追加</button>
